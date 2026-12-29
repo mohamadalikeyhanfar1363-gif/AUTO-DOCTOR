@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUTO DOCTOR</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #101b2d;
+      color: white;
+    }
+    header {
+      text-align: center;
+      padding: 30px 15px;
+      background: #172b45;
+      border-bottom: 3px solid #21a5e8;
+    }
+    header h1 { color: #38bdf8; font-size: 32px; margin: 5px; }
+    header p { color: #cbd5e1; }
+    main {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    h2 { margin-bottom: 25px; }
+    .cars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+    }
+    .car {
+      background: #20344f;
+      padding: 25px 15px;
+      border-radius: 15px;
+      border: 1px solid #385575;
+    }
+    .icon { font-size: 55px; }
+    .car h3 { color: #38bdf8; }
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button:hover { background: #0369a1; }
+    #result {
+      margin-top: 25px;
+      padding: 20px;
+      background: #172b45;
+      border-radius: 12px;
+      color: #bae6fd;
+      display: none;
+    }
+    footer {
+      text-align: center;
+      color: #94a3b8;
+      padding: 25px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AUTO DOCTOR</h1>
+    <p>سامانه هوشمند عیب‌یابی خودرو</p>
+  </header>
+
+  <main>
+    <h2>خودروی خود را انتخاب کنید</h2>
+
+    <div class="cars">
+      <div class="car">
+        <div class="icon">🚘</div>
+        <h3>رنو ال ۹۰</h3>
+        <button onclick="selectCar('رنو ال ۹۰')">انتخاب خودرو</button>
+      </div>
+
+      <div class="car">
+        <div class="icon">🚘</div>
+        <h3>پارس تندر</h3>
+        <button onclick="selectCar('پارس تندر')">انتخاب خودرو</button>
+      </div>
+
+      <div class="car">
+        <div class="icon">🚙</div>
+        <h3>رنو ساندرو</h3>
+        <button onclick="selectCar('رنو ساندرو')">انتخاب خودرو</button>
+      </div>
+    </div>
+
+    <div id="result"></div>
+  </main>
+
+  <footer>
+    پروژه گروهی AUTO DOCTOR<br>
+    طراحی و برنامه‌نویسی دانش‌آموزان پایه هفتم
+  </footer>
+
+<script>
+let selectedCar = "";
+
+function selectCar(carName) {
+    selectedCar = carName;
+
+    let result = document.getElementById("result");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <h3>خودروی انتخاب شده: ${selectedCar}</h3>
+        <p>خودرو آماده بررسی است.</p>
+<h3>علائم خرابی خودرو را انتخاب کنید:</h3>
+
+<label><input type="checkbox" class="symptom" value="روشن نشدن خودرو"> خودرو روشن نمی‌شود</label><br>
+
+<label><input type="checkbox" class="symptom" value="لرزش موتور"> موتور لرزش دارد</label><br>
+
+<label><input type="checkbox" class="symptom" value="صدای ترمز"> ترمز صدا می‌دهد</label><br>
+
+<label><input type="checkbox" class="symptom" value="کاهش قدرت موتور"> قدرت موتور کم شده است</label><br>
+        <button onclick="startScan()">
+            شروع اسکن خودرو
+        </button>
+    `;
+}
+
+function startScan() {
+const symptoms = Array.from(
+    document.querySelectorAll(".symptom:checked")
+).map(item => item.value);
+let suggestions = [];
+
+if (symptoms.includes("روشن نشدن خودرو")) {
+    suggestions.push("بررسی باتری و سیستم استارت");
+}
+
+if (symptoms.includes("لرزش موتور")) {
+    suggestions.push("بررسی شمع‌ها و سیستم جرقه");
+}
+
+if (symptoms.includes("صدای ترمز")) {
+    suggestions.push("بررسی لنت و دیسک ترمز");
+}
+
+if (symptoms.includes("کاهش قدرت موتور")) {
+    suggestions.push("بررسی فیلتر هوا و سیستم سوخت‌رسانی");
+}
+    let result = document.getElementById("result");
+
+    result.innerHTML = `
+        <h3>اسکن هوشمند ${selectedCar}</h3>
+
+        <p id="scanStatus">در حال بررسی سیستم موتور...</p>
+
+        <div style="
+            width:100%;
+            background:#333;
+            height:20px;
+            border-radius:10px;
+            overflow:hidden;
+        ">
+            <div id="scanBar" style="
+                width:0%;
+                height:20px;
+                background:#00d9ff;
+                transition:width 0.3s;
+            "></div>
+        </div>
+
+        <h3 id="scanPercent">0%</h3>
+    `;
+
+    let progress = 0;
+
+    let timer = setInterval(function() {
+
+        progress += 10;
+
+        document.getElementById("scanBar").style.width =
+            progress + "%";
+
+        document.getElementById("scanPercent").innerText =
+            progress + "%";
+
+        if (progress == 30) {
+            document.getElementById("scanStatus").innerText =
+                "بررسی سیستم باتری...";
+        }
+
+        if (progress == 60) {
+            document.getElementById("scanStatus").innerText =
+                "بررسی سیستم خنک کننده...";
+        }
+
+        if (progress == 90) {
+            document.getElementById("scanStatus").innerText =
+                "تکمیل بررسی سیستم ها...";
+        }
+
+        if (progress >= 100) {
+
+            clearInterval(timer);
+
+            document.getElementById("scanStatus").innerHTML =
+                "اسکن آزمایشی با موفقیت تمام شد.";
+
+        }
+
+    }, 400);
+ let report = document.getElementById("scanReport");
+
+if (!report) {
+    report = document.createElement("div");
+    report.id = "scanReport";
+    document.getElementById("result").appendChild(report);
+}
+
+report.innerHTML = `
+    <h3>📋 گزارش هوشمند عیب‌یابی</h3>
+    <p>🚗 خودرو: ${selectedCar}</p>
+    <p>🔍 علائم انتخاب‌شده: ${
+symptoms.length > 0
+? symptoms.join("، ")
+: "هیچ علامتی انتخاب نشده است"
+}</p>
+<p>🟢 وضعیت باتری: سالم</p>
+<p>🔧 پیشنهادهای بررسی: ${
+suggestions.length > 0
+? suggestions.join("، ")
+: "برای پیشنهاد، یک علامت انتخاب کنید"
+}</p>
+<p>🟢 وضعیت خنک‌کننده: سالم</p>
+<p>🟠 وضعیت موتور: ${
+selectedCar.includes("ساندرو")
+? "احتمال ایراد در کوئل یا شمع‌ها"
+: selectedCar.includes("پارس تندر")
+? "احتمال ایراد در سیستم سوخت‌رسانی یا جرقه"
+: "احتمال ایراد در فیلتر سوخت یا سیستم جرقه"
+}</p>
+
+<p>🟠 وضعیت ترمز: ${
+selectedCar.includes("ساندرو")
+? "احتمال نیاز به بررسی لنت و روغن ترمز"
+: selectedCar.includes("پارس تندر")
+? "احتمال فرسودگی لنت یا نیاز به بررسی روغن ترمز"
+: "احتمال فرسودگی لنت یا ایراد در سیستم ترمز"
+}</p>
+
+<h3>امتیاز سلامت آزمایشی: 85 از 100</h3>
+<p>🔧 پیشنهاد: بررسی سیستم موتور و ترمز</p>
+<p style="color:red; font-weight:bold;">
+⚠️ توجه: این گزارش آموزشی و آزمایشی است و برای تشخیص قطعی خرابی خودرو نیست. برای بررسی واقعی به تعمیرکار مراجعه کنید.
+</p>
+<button onclick="window.print()">چاپ و ذخیره گزارش PDF</button>`;
+}
+</script>
+</body>
+</html>
