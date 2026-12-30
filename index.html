@@ -27,18 +27,59 @@
       text-align: center;
     }
     h2 { margin-bottom: 25px; }
-    .cars {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 18px;
-    }
+   .cars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 1100px;
+  margin: 25px auto;
+  align-items: stretch;
+}
     .car {
       background: #20344f;
       padding: 25px 15px;
       border-radius: 15px;
       border: 1px solid #385575;
     }
-    .icon { font-size: 55px; }
+    .car:nth-child(1) {
+  background: linear-gradient(135deg, #344B68, #D6B94F);
+}
+
+.car:nth-child(2) {
+  background: #36594F;
+}
+
+.car:nth-child(3) {
+  background: linear-gradient(135deg, #55466A, #A84B58);
+}
+.car {
+  transition: all 0.3s ease;
+}
+
+.car:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+}
+.car.selected {
+  outline: 3px solid #ffffff;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.7);
+  transform: translateY(-7px);
+}
+    .icon {
+  width: 100%;
+  height: 170px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.icon img {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  border-radius: 10px;
+}
     .car h3 { color: #38bdf8; }
     button {
       background: #0284c7;
@@ -55,7 +96,7 @@
       padding: 20px;
       background: #172b45;
       border-radius: 12px;
-      color: #bae6fd;
+      color: #111827;
       display: none;
     }
     footer {
@@ -63,6 +104,39 @@
       color: #94a3b8;
       padding: 25px;
     }
+    @media print {
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    header {
+        color: black !important;
+        background: white !important;
+    }
+
+    .cars,
+    main > h2,
+    footer,
+    button,
+    #scanStatus,
+    #scanPercent {
+        display: none !important;
+    }
+
+    #result {
+        display: block !important;
+        background: white !important;
+        color: black !important;
+        padding: 20px;
+        border: none;
+    }
+
+    #result * {
+        color: black !important;
+    }
+}
   </style>
 </head>
 <body>
@@ -74,25 +148,39 @@
   <main>
     <h2>خودروی خود را انتخاب کنید</h2>
 
-    <div class="cars">
-      <div class="car">
-        <div class="icon">🚘</div>
-        <h3>رنو ال ۹۰</h3>
-        <button onclick="selectCar('رنو ال ۹۰')">انتخاب خودرو</button>
-      </div>
+  <div class="cars">
 
-      <div class="car">
-        <div class="icon">🚘</div>
-        <h3>پارس تندر</h3>
-        <button onclick="selectCar('پارس تندر')">انتخاب خودرو</button>
-      </div>
-
-      <div class="car">
-        <div class="icon">🚙</div>
-        <h3>رنو ساندرو</h3>
-        <button onclick="selectCar('رنو ساندرو')">انتخاب خودرو</button>
-      </div>
+  <div class="car">
+    <div class="icon">
+      <img src="images/l90.jpg" alt="رنو ال ۹۰">
     </div>
+    <h3>رنو ال ۹۰</h3>
+    <button onclick="selectCar('رنو ال ۹۰')">
+      انتخاب خودرو
+    </button>
+  </div>
+
+  <div class="car">
+    <div class="icon">
+      <img src="images/pars-tondar.jpg" alt="پارس تندر">
+    </div>
+    <h3>پارس تندر</h3>
+    <button onclick="selectCar('پارس تندر')">
+      انتخاب خودرو
+    </button>
+  </div>
+
+  <div class="car">
+    <div class="icon">
+      <img src="images/sandero.jpg" alt="رنو ساندرو">
+    </div>
+    <h3>رنو ساندرو</h3>
+    <button onclick="selectCar('رنو ساندرو')">
+      انتخاب خودرو
+    </button>
+  </div>
+
+</div>
 
     <div id="result"></div>
   </main>
@@ -104,14 +192,34 @@
 
 <script>
 let selectedCar = "";
-
+let reportNumber = 0;
 function selectCar(carName) {
     selectedCar = carName;
+document.querySelectorAll(".car").forEach(function(card) {
+    card.classList.remove("selected");
 
+    if (card.querySelector("h3").innerText.trim() === carName) {
+        card.classList.add("selected");
+    }
+});
     let result = document.getElementById("result");
 
     result.style.display = "block";
+if (carName.includes("ال ۹۰")) {
+    result.style.background =
+        "linear-gradient(135deg, #344B68, #D6B94F)";
+}
+else if (carName.includes("پارس تندر")) {
+    result.style.background =
+        "linear-gradient(135deg, #36594F, #287F9B)";
+}
+else if (carName.includes("ساندرو")) {
+    result.style.background =
+        "linear-gradient(135deg, #55466A, #A84B58)";
+}
 
+result.style.color = "#111827";
+result.style.fontWeight = "600";
     result.innerHTML = `
         <h3>خودروی انتخاب شده: ${selectedCar}</h3>
         <p>خودرو آماده بررسی است.</p>
@@ -135,7 +243,21 @@ const symptoms = Array.from(
     document.querySelectorAll(".symptom:checked")
 ).map(item => item.value);
 let suggestions = [];
+let healthStatus = "";
+let healthColor = "";
 
+if (symptoms.length === 0) {
+    healthStatus = "🟢 وضعیت عادی؛ علامتی انتخاب نشده است";
+    healthColor = "#16a34a";
+}
+else if (symptoms.length === 1) {
+    healthStatus = "🟡 نیازمند بررسی";
+    healthColor = "#ca8a04";
+}
+else {
+    healthStatus = "🔴 نیازمند بررسی فوری";
+    healthColor = "#dc2626";
+}
 if (symptoms.includes("روشن نشدن خودرو")) {
     suggestions.push("بررسی باتری و سیستم استارت");
 }
@@ -175,44 +297,48 @@ if (symptoms.includes("کاهش قدرت موتور")) {
 
         <h3 id="scanPercent">0%</h3>
     `;
+let progress = 0;
 
-    let progress = 0;
+let timer = setInterval(function() {
 
-    let timer = setInterval(function() {
+    progress += 10;
 
-        progress += 10;
+    document.getElementById("scanBar").style.width =
+        progress + "%";
 
-        document.getElementById("scanBar").style.width =
-            progress + "%";
+    document.getElementById("scanPercent").innerText =
+        progress + "%";
 
-        document.getElementById("scanPercent").innerText =
-            progress + "%";
+    if (progress == 10) {
+        document.getElementById("scanStatus").innerText =
+            "مرحله اول: بررسی سیستم باتری...";
+    }
 
-        if (progress == 30) {
-            document.getElementById("scanStatus").innerText =
-                "بررسی سیستم باتری...";
-        }
+    if (progress == 30) {
+        document.getElementById("scanStatus").innerText =
+            "مرحله دوم: بررسی موتور...";
+    }
 
-        if (progress == 60) {
-            document.getElementById("scanStatus").innerText =
-                "بررسی سیستم خنک کننده...";
-        }
+    if (progress == 60) {
+        document.getElementById("scanStatus").innerText =
+            "مرحله سوم: بررسی سیستم خنک‌کننده...";
+    }
 
-        if (progress == 90) {
-            document.getElementById("scanStatus").innerText =
-                "تکمیل بررسی سیستم ها...";
-        }
+    if (progress == 90) {
+        document.getElementById("scanStatus").innerText =
+            "مرحله چهارم: بررسی سیستم ترمز...";
+    }
 
-        if (progress >= 100) {
+    if (progress >= 100) {
 
-            clearInterval(timer);
+        clearInterval(timer);
 
-            document.getElementById("scanStatus").innerHTML =
-                "اسکن آزمایشی با موفقیت تمام شد.";
+        document.getElementById("scanStatus").innerHTML =
+            "✅ اسکن آزمایشی با موفقیت تمام شد.";
 
-        }
+    }
 
-    }, 400);
+}, 400);
  let report = document.getElementById("scanReport");
 
 if (!report) {
@@ -220,10 +346,31 @@ if (!report) {
     report.id = "scanReport";
     document.getElementById("result").appendChild(report);
 }
+reportNumber++;
 
+let formattedReportNumber = String(reportNumber).padStart(3, "0");
+let reportDate = new Date();
+
+let diagnosisDate = reportDate.toLocaleDateString("fa-IR");
+
+let diagnosisTime = reportDate.toLocaleTimeString("fa-IR");
 report.innerHTML = `
-    <h3>📋 گزارش هوشمند عیب‌یابی</h3>
-    <p>🚗 خودرو: ${selectedCar}</p>
+  <h3>📋 گزارش هوشمند عیب‌یابی</h3>
+  <p>🔢 شماره گزارش: ${formattedReportNumber}</p>
+<p>📅 تاریخ عیب‌یابی: ${diagnosisDate}</p>
+<p>🕒 ساعت عیب‌یابی: ${diagnosisTime}</p>
+<p>🚗 خودرو: ${selectedCar}</p>  
+<div style="
+    background:${healthColor};
+    color:white;
+    padding:12px;
+    border-radius:10px;
+    margin:15px 0;
+    font-weight:bold;
+">
+    🚦 وضعیت سلامت خودرو: ${healthStatus}
+</div>
+   
     <p>🔍 علائم انتخاب‌شده: ${
 symptoms.length > 0
 ? symptoms.join("، ")
@@ -257,7 +404,11 @@ selectedCar.includes("ساندرو")
 <p style="color:red; font-weight:bold;">
 ⚠️ توجه: این گزارش آموزشی و آزمایشی است و برای تشخیص قطعی خرابی خودرو نیست. برای بررسی واقعی به تعمیرکار مراجعه کنید.
 </p>
-<button onclick="window.print()">چاپ و ذخیره گزارش PDF</button>`;
+<button onclick="window.print()">چاپ و ذخیره گزارش PDF</button>
+<button onclick="newDiagnosis()">🔄 شروع عیب‌یابی جدید</button>`;
+}
+function newDiagnosis() {
+    selectCar(selectedCar);
 }
 </script>
 </body>
