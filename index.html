@@ -210,6 +210,19 @@
 </div>
 
     <div id="result"></div>
+    <div id="historySection" style="
+    background:#172b4d;
+    color:white;
+    padding:20px;
+    margin:20px auto;
+    border-radius:15px;
+    max-width:800px;
+">
+    <h2>📋 سوابق عیب‌یابی خودروها</h2>
+    <div id="historyList">
+        هنوز گزارشی ثبت نشده است.
+    </div>
+</div>
   </main>
 
   <footer>
@@ -381,6 +394,7 @@ let reportDate = new Date();
 let diagnosisDate = reportDate.toLocaleDateString("fa-IR");
 
 let diagnosisTime = reportDate.toLocaleTimeString("fa-IR");
+  
 report.innerHTML = `
   <h3>📋 گزارش هوشمند عیب‌یابی</h3>
   <p>🔢 شماره گزارش: ${formattedReportNumber}</p>
@@ -433,10 +447,47 @@ selectedCar.includes("ساندرو")
 </p>
 <button onclick="window.print()">چاپ و ذخیره گزارش PDF</button>
 <button onclick="newDiagnosis()">🔄 شروع عیب‌یابی جدید</button>`;
+  let oldHistory = JSON.parse(localStorage.getItem("diagnosisHistory") || "[]");
+
+oldHistory.unshift({
+    number: formattedReportNumber,
+    date: diagnosisDate,
+    time: diagnosisTime,
+    car: selectedCar,
+    symptoms: symptoms.join("، "),
+    health: healthStatus
+});
+
+localStorage.setItem("diagnosisHistory", JSON.stringify(oldHistory));
+  showHistory();
 }
 function newDiagnosis() {
     selectCar(selectedCar);
 }
+function showHistory() {
+
+    let history = JSON.parse(localStorage.getItem("diagnosisHistory") || "[]");
+
+    let historyList = document.getElementById("historyList");
+
+    if (history.length === 0) {
+        historyList.innerHTML = "هنوز گزارشی ثبت نشده است.";
+        return;
+    }
+
+    historyList.innerHTML = history.map(item => `
+        <div style="background:white; color:#222; padding:15px; margin:10px 0; border-radius:10px;">
+            <h3>گزارش شماره ${item.number}</h3>
+            <p>🚗 خودرو: ${item.car}</p>
+            <p>📅 تاریخ: ${item.date}</p>
+            <p>🕒 ساعت: ${item.time}</p>
+            <p>🔍 علائم: ${item.symptoms || "ثبت نشده"}</p>
+            <p>🚦 وضعیت سلامت: ${item.health}</p>
+        </div>
+    `).join("");
+}
+
+showHistory();  
   function exitProgram() {
     if (confirm("آیا مطمئن هستید که می‌خواهید از برنامه خارج شوید؟")) {
         window.location.href = "https://www.google.com";
