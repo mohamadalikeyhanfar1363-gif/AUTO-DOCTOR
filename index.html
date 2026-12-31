@@ -147,7 +147,9 @@
 
   <main>
     <h2>خودروی خود را انتخاب کنید</h2>
-
+<button onclick="exitProgram()" style="background:#dc3545; color:white; padding:12px 25px; border:none; border-radius:10px; cursor:pointer; margin:15px;">
+    🚪 خروج از برنامه
+</button>
   <div class="cars">
 
   <div class="car">
@@ -409,6 +411,11 @@ selectedCar.includes("ساندرو")
 }
 function newDiagnosis() {
     selectCar(selectedCar);
+}
+  function exitProgram() {
+    if (confirm("آیا مطمئن هستید که می‌خواهید از برنامه خارج شوید؟")) {
+        window.location.href = "https://www.google.com";
+    }
 }
 </script>
 <div style="text-align:center; padding:20px; margin-top:30px; color:#555;">
